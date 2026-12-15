@@ -11,6 +11,21 @@ services:
     networks:
       - app-network
 
+  # Node.js / Vite Dev Server
+  node:
+    image: node:lts-alpine
+    container_name: stockflow-node
+    restart: unless-stopped
+    working_dir: /var/www/html
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./:/var/www/html
+      - node-modules:/var/www/html/node_modules
+    command: sh -c "if [ ! -f 'node_modules/.bin/vite' ]; then npm install; fi && npm run dev"
+    networks:
+      - app-network
+
   # Nginx Web Server
   nginx:
     image: nginx:alpine
@@ -49,3 +64,4 @@ networks:
 
 volumes:
   db-data:
+  node-modules:
