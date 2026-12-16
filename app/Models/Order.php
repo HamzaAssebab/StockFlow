@@ -60,7 +60,7 @@ class Order extends Model
     public function products(): BelongsToMany
     {
         return $this->belongsToMany(Product::class)
-            ->withPivot(['id', 'quantity', 'unit_price'])
+            ->withPivot(['id', 'quantity', 'unit_price', 'received_quantity'])
             ->withTimestamps();
     }
 }

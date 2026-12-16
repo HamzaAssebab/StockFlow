@@ -94,4 +94,73 @@ public function store(Request $request)
         return redirect()->route('orders.index')
             ->with('success', 'Statut de la commande mis à jour.');
     }
+
+        public function receiveForm(Order $order)
+    {
+        if ($order->status !== OrderStatus::Ordered) {
+            return redirect()->route('orders.index')
+                ->withErrors(['status' => 'Seule une commande commandée peut être réceptionnée.']);
+        }
+
+        $order->load('products');
+
+        return view('orders.receive', compact('order'));
+    }
+
+    public function receive(Request $request, Order $order)
+    {
+        if ($order->status !== OrderStatus::Ordered) {
+            return back()->withErrors(['status' => 'Seule une commande commandée peut être réceptionnée.']);
+        }
+
+        $order->load('products');
+
+        $data = $request->validate([
+            'received' => ['nullable', 'array'],
+            'received.*' => ['nullable', 'integer', 'min:0'],
+        ]);
+
+        // Vérifier que personne ne reçoit plus que le reste à recevoir
+        $errors = [];
+        foreach ($order->products as $product) {
+            $remaining = $product->pivot->quantity - $product->pivot->received_quantity;
+            $input = (int) ($data['received'][$product->id] ?? 0);
+
+            if ($input > $remaining) {
+                $errors["received.{$product->id}"] = "Quantité supérieure au reste à recevoir ({$remaining}) pour {$product->name}.";
+            }
+        }
+
+        if ($errors) {
+            return back()->withErrors($errors)->withInput();
+        }
+
+        DB::transaction(function () use ($order, $data) {
+            $allReceived = true;
+
+            foreach ($order->products as $product) {
+                $input = (int) ($data['received'][$product->id] ?? 0);
+                $total = $product->pivot->received_quantity + $input;
+
+                $order->products()->updateExistingPivot($product->id, [
+                    'received_quantity' => $total,
+                ]);
+
+                if ($total < $product->pivot->quantity) {
+                    $allReceived = false;
+                }
+            }
+
+            // Commande complète seulement si toutes les lignes sont entièrement reçues
+            if ($allReceived) {
+                $order->update([
+                    'status' => OrderStatus::Received,
+                    'received_at' => now(),
+                ]);
+            }
+        });
+
+        return redirect()->route('orders.index')
+            ->with('success', 'Réception enregistrée.');
+    }
 }

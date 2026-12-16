@@ -54,6 +54,10 @@
                                     <button type="submit" class="btn btn-sm btn-outline-danger">Annuler</button>
                                 </form>
                             @endif
+
+                            @if($order->status === \App\Enums\OrderStatus::Ordered)
+                                <a href="{{ route('orders.receive', $order) }}" class="btn btn-sm btn-outline-success">Réceptionner</a>
+                            @endif
                         </td>
                     </tr>
                 @endforeach
