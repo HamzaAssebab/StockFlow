@@ -9,7 +9,7 @@
             <a href="{{ route('suppliers.index') }}" class="nav-link {{ request()->routeIs('suppliers.*') ? 'active' : '' }}">Fournisseurs</a>
         </li>
         <li class="nav-item">
-            <a href="#" class="nav-link">Commandes d'achats</a>
+            <a href="{{ route('orders.index') }}" class="nav-link {{ request()->routeIs('orders.*') ? 'active' : '' }}">Commandes d'achats</a>
         </li>
         <li class="nav-item">
             <a href="#" class="nav-link">Historique des commandes</a>
