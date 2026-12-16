@@ -22,6 +22,7 @@
                     <th>Statut</th>
                     <th>Lignes</th>
                     <th class="text-end">Total</th>
+                    <th class="text-end">Actions</th>
                 </tr>
             </thead>
             <tbody>
@@ -34,6 +35,25 @@
                         <td>{{ $order->products->count() }}</td>
                         <td class="text-end">
                             {{ number_format($order->products->sum(fn ($p) => $p->pivot->quantity * $p->pivot->unit_price), 2, ',', ' ') }} MAD
+                        </td>
+                        <td class="text-end">
+                            @if($order->status === \App\Enums\OrderStatus::Pending)
+                                <form action="{{ route('orders.status', $order) }}" method="POST" class="d-inline"
+                                    onsubmit="return confirm('Passer cette commande en cours ?');">
+                                    @csrf
+                                    @method('PATCH')
+                                    <input type="hidden" name="status" value="ordered">
+                                    <button type="submit" class="btn btn-sm btn-outline-primary">Commander</button>
+                                </form>
+
+                                <form action="{{ route('orders.status', $order) }}" method="POST" class="d-inline"
+                                    onsubmit="return confirm('Annuler cette commande ?');">
+                                    @csrf
+                                    @method('PATCH')
+                                    <input type="hidden" name="status" value="cancelled">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Annuler</button>
+                                </form>
+                            @endif
                         </td>
                     </tr>
                 @endforeach

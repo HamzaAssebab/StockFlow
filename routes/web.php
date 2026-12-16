@@ -10,3 +10,4 @@ Route::get('/', function () {
 
 Route::resource('suppliers', SupplierController::class)->except('show');
 Route::resource('orders', OrderController::class)->only(['index', 'create', 'store']);
+Route::patch('orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status');

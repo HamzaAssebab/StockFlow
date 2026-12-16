@@ -77,4 +77,21 @@ public function store(Request $request)
     return redirect()->route('orders.index')
         ->with('success', 'Commande créée avec succès.');
 }
+
+    public function updateStatus(Request $request, Order $order)
+    {
+        $data = $request->validate([
+            'status' => ['required', Rule::in([OrderStatus::Ordered->value, OrderStatus::Cancelled->value])],
+        ]);
+
+        // On ne change le statut que d'une commande en attente
+        if ($order->status !== OrderStatus::Pending) {
+            return back()->withErrors(['status' => 'Seule une commande en attente peut changer de statut.']);
+        }
+
+        $order->update(['status' => $data['status']]);
+
+        return redirect()->route('orders.index')
+            ->with('success', 'Statut de la commande mis à jour.');
+    }
 }
