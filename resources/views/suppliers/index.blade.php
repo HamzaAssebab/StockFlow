@@ -1,5 +1,10 @@
 @extends("layouts.base")
 @section("content")
+
+    @if(session('success'))
+        <div class="alert alert-success">{{ session('success') }}</div>
+    @endif
+    
     <div class="container mt-5" style="max-width: 900px;">
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h1>Fournisseurs</h1>

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Supplier;
 use Illuminate\Http\Request;
+use App\Http\Requests\StoreSupplierRequest;
 
 class SupplierController extends Controller
 {
@@ -16,22 +17,25 @@ class SupplierController extends Controller
 
         return view('suppliers.index', compact('suppliers'));
     }
-    
+
     /**
      * Show the form for creating a new resource.
      */
     public function create()
     {
-        //
+       return view('suppliers.create', ['supplier' => new Supplier()]);
     }
-
+    
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(StoreSupplierRequest $request)
     {
-        //
-    }
+        Supplier::create($request->validated());
+
+        return redirect()->route('suppliers.index')
+            ->with('success', 'Fournisseur ajouté avec succès.');
+    }    
 
     /**
      * Display the specified resource.
@@ -46,15 +50,19 @@ class SupplierController extends Controller
      */
     public function edit(Supplier $supplier)
     {
-        //
+        return view('suppliers.edit', compact('supplier'));
     }
-
+    
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Supplier $supplier)
+   
+    public function update(StoreSupplierRequest $request, Supplier $supplier)
     {
-        //
+        $supplier->update($request->validated());
+
+        return redirect()->route('suppliers.index')
+            ->with('success', 'Fournisseur modifié avec succès.');
     }
 
     /**
