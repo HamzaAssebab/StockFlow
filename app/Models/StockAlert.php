@@ -4,7 +4,10 @@ namespace App\Models;
 
 use App\Enums\AlertStatus;
 use App\Enums\AlertType;
+use App\Models\Product;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class StockAlert extends Model
@@ -35,5 +38,15 @@ class StockAlert extends Model
             "status" => AlertStatus::class,
             "resolved_at" => "datetime"
         ];
+    }
+
+    public function product(): BelongsTo
+    {
+        return $this->belongsTo(Product::class);
+    }
+
+    public function resolvedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, "resolved_by");
     }
 }
