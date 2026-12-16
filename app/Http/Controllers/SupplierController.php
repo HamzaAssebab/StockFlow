@@ -38,21 +38,13 @@ class SupplierController extends Controller
     }    
 
     /**
-     * Display the specified resource.
-     */
-    public function show(Supplier $supplier)
-    {
-        //
-    }
-
-    /**
      * Show the form for editing the specified resource.
      */
     public function edit(Supplier $supplier)
     {
         return view('suppliers.edit', compact('supplier'));
     }
-    
+
     /**
      * Update the specified resource in storage.
      */
@@ -70,6 +62,9 @@ class SupplierController extends Controller
      */
     public function destroy(Supplier $supplier)
     {
-        //
+            $supplier->delete();
+
+        return redirect()->route('suppliers.index')
+            ->with('success', 'Fournisseur supprimé avec succès.');
     }
 }

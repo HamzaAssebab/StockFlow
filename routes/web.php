@@ -7,4 +7,4 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-Route::resource('suppliers', SupplierController::class);
+Route::resource('suppliers', SupplierController::class)->except('show');

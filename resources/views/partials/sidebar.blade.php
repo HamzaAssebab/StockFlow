@@ -1,24 +1,24 @@
-<nav class="sidebar">
-    <p class="sidebar-role">Responsable des achats</p>
+<aside class="col-md-3 col-lg-2 bg-body-tertiary border-end min-vh-100 p-3">
+    <p class="text-info fw-semibold mb-4">Responsable des achats</p>
 
-    <ul class="sidebar-menu">
-        <li>
-            <a href="#" class="{{ request()->is('/') ? 'active' : '' }}">Tableau de bord</a>
+    <ul class="nav nav-pills flex-column gap-1">
+        <li class="nav-item">
+            <a href="#" class="nav-link {{ request()->is('/') ? 'active' : '' }}">Tableau de bord</a>
         </li>
-        <li>
-            <a href="{{ route('suppliers.index') }}" class="{{ request()->routeIs('suppliers.*') ? 'active' : '' }}">Fournisseurs</a>
+        <li class="nav-item">
+            <a href="{{ route('suppliers.index') }}" class="nav-link {{ request()->routeIs('suppliers.*') ? 'active' : '' }}">Fournisseurs</a>
         </li>
-        <li>
-            <a href="#">Commandes d'achats</a>
+        <li class="nav-item">
+            <a href="#" class="nav-link">Commandes d'achats</a>
         </li>
-        <li>
-            <a href="#">Historique des commandes</a>
+        <li class="nav-item">
+            <a href="#" class="nav-link">Historique des commandes</a>
         </li>
-        <li>
-            <a href="#">Profil</a>
+        <li class="nav-item">
+            <a href="#" class="nav-link">Profil</a>
         </li>
-        <li>
-            <a href="#">Déconnexion</a>
+        <li class="nav-item">
+            <a href="#" class="nav-link">Déconnexion</a>
         </li>
     </ul>
-</nav>
+</aside>

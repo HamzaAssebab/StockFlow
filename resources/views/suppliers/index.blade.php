@@ -33,6 +33,13 @@
                             <td>{{ $supplier->address ?? '—' }}</td>
                             <td class="text-end">
                                 <a href="{{ route('suppliers.edit', $supplier) }}" class="btn btn-sm btn-outline-secondary">Modifier</a>
+
+                                <form action="{{ route('suppliers.destroy', $supplier) }}" method="POST" class="d-inline"
+                                    onsubmit="return confirm('Supprimer ce fournisseur ?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
+                                </form>
                             </td>
                         </tr>
                     @endforeach
