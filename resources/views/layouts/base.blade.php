@@ -9,10 +9,17 @@
             'resources/js/app.js'
         ])
     </head>
-    <body>
+        <body>
         <header>
-            {{-- Navbar here --}}
+            <strong>StockFlow</strong>
         </header>
-        @yield('content')
+
+        <div class="d-flex">
+            @include('partials.sidebar')
+
+            <main class="flex-grow-1 p-4">
+                @yield('content')
+            </main>
+        </div>
     </body>
 </html>
