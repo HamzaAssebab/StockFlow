@@ -9,4 +9,4 @@ Route::get('/', function () {
 });
 
 Route::resource('suppliers', SupplierController::class)->except('show');
-Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
+Route::resource('orders', OrderController::class)->only(['index', 'create', 'store']);
