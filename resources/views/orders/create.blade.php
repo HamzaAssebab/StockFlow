@@ -30,6 +30,36 @@
             @enderror
         </div>
 
+        
+        <h5 class="mt-4">Produits commandés</h5>
+
+        @error('lines')
+            <div class="alert alert-danger">{{ $message }}</div>
+        @enderror
+
+        @for($i = 0; $i < 5; $i++)
+            @php $line = old("lines.$i", []); @endphp
+            <div class="row g-2 mb-2">
+                <div class="col-md-6">
+                    <select name="lines[{{ $i }}][product_id]" class="form-select">
+                        <option value="">-- Aucun produit --</option>
+                        @foreach($products as $product)
+                            <option value="{{ $product->id }}" @selected(($line['product_id'] ?? null) == $product->id)>
+                                {{ $product->name }} ({{ $product->reference }})
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <input type="number" min="1" name="lines[{{ $i }}][quantity]"
+                        value="{{ $line['quantity'] ?? '' }}" placeholder="Quantité" class="form-control">
+                </div>
+                <div class="col-md-3">
+                    <input type="number" step="0.01" min="0" name="lines[{{ $i }}][unit_price]"
+                        value="{{ $line['unit_price'] ?? '' }}" placeholder="Prix unitaire" class="form-control">
+                </div>
+            </div>
+        @endfor
         <button type="submit" class="btn btn-primary">Enregistrer</button>
         <a href="{{ route('orders.index') }}" class="btn btn-outline-secondary">Annuler</a>
     </form>

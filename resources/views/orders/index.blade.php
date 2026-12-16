@@ -20,6 +20,8 @@
                     <th>Fournisseur</th>
                     <th>Date</th>
                     <th>Statut</th>
+                    <th>Lignes</th>
+                    <th class="text-end">Total</th>
                 </tr>
             </thead>
             <tbody>
@@ -29,6 +31,10 @@
                         <td>{{ $order->supplier?->name ?? '—' }}</td>
                         <td>{{ $order->order_date->format('d/m/Y') }}</td>
                         <td>{{ $order->status->value }}</td>
+                        <td>{{ $order->products->count() }}</td>
+                        <td class="text-end">
+                            {{ number_format($order->products->sum(fn ($p) => $p->pivot->quantity * $p->pivot->unit_price), 2, ',', ' ') }} MAD
+                        </td>
                     </tr>
                 @endforeach
             </tbody>
