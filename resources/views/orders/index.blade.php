@@ -38,7 +38,8 @@
                         <td class="text-end">
                             {{ number_format($order->products->sum(fn ($p) => $p->pivot->quantity * $p->pivot->unit_price), 2, ',', ' ') }} MAD
                         </td>
-                        <td class="text-end">
+
+                        <td class="text-end text-nowrap">
                             <a href="{{ route('orders.show', $order) }}" class="btn btn-sm btn-outline-secondary">
                                 <x-icons.receipt /> Détails
                             </a>
@@ -59,8 +60,8 @@
                                     @csrf
                                     @method('PATCH')
                                     <input type="hidden" name="status" value="cancelled">
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">
-                                        <x-icons.trash /> Annuler
+                                    <button type="submit" class="btn btn-sm btn-outline-warning">
+                                        <x-icons.ban /> Annuler
                                     </button>
                                 </form>
                             @endif
@@ -69,6 +70,17 @@
                                 <a href="{{ route('orders.receive', $order) }}" class="btn btn-sm btn-outline-success">
                                     <x-icons.truck-ramp-box /> Réceptionner
                                 </a>
+                            @endif
+
+                            @if($order->status === \App\Enums\OrderStatus::Cancelled)
+                                <form action="{{ route('orders.destroy', $order) }}" method="POST" class="d-inline"
+                                    onsubmit="return confirm('Supprimer définitivement cette commande ? Cette action est irréversible.');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <x-icons.trash /> Supprimer
+                                    </button>
+                                </form>
                             @endif
                         </td>
                     </tr>
