@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\suppliers\StoreSupplierRequest;
 use App\Models\Supplier;
-use Illuminate\Http\Request;
+// use Illuminate\Http\Request;
 
 class SupplierController extends Controller
 {
@@ -13,8 +13,7 @@ class SupplierController extends Controller
      */
     public function index()
     {
-        $suppliers = Supplier::orderBy('name')->get();
-
+        $suppliers = Supplier::orderBy('id', "desc")->get();
         return view('suppliers.index', compact('suppliers'));
     }
 
@@ -23,7 +22,7 @@ class SupplierController extends Controller
      */
     public function create()
     {
-       return view('suppliers.create', ['supplier' => new Supplier()]);
+       return view('suppliers.create');
     }
     
     /**
@@ -62,7 +61,7 @@ class SupplierController extends Controller
      */
     public function destroy(Supplier $supplier)
     {
-            $supplier->delete();
+        $supplier->delete();
 
         return redirect()->route('suppliers.index')
             ->with('success', 'Fournisseur supprimé avec succès.');

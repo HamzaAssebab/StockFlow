@@ -39,9 +39,9 @@
                         <tr>
                             <td>{{ $supplier->id }}</td>
                             <td>{{ $supplier->name }}</td>
-                            <td>{{ $supplier->address }}</td>
-                            <td>{{ $supplier->email }}</td>
-                            <td>{{ $supplier->phone }}</td>
+                            <td>{{ $supplier->address ?? "__" }}</td>
+                            <td>{{ $supplier->email ?? "__" }}</td>
+                            <td>{{ $supplier->phone ?? "__" }}</td>
                             <td>
                                 <a href="{{ route('suppliers.edit', $supplier) }}" class="btn btn-sm btn-secondary">
                                     <x-icons.edit />
