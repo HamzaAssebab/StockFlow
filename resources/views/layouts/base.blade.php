@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-bs-theme="dark">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,14 +10,20 @@
         ])
     </head>
     <body>
-        <nav class="navbar bg-body-tertiary border-bottom px-3">
-            <span class="navbar-brand fw-bold mb-0">StockFlow</span>
-        </nav>
-
-        <div class="row g-0">
+        @include("partials.navbar")
+        <div class="d-flex">
             @include('partials.sidebar')
-
-            <main class="col-md-9 col-lg-10 p-4">
+            <main class="flex-grow-1 p-4 min-w-0">
+                <button
+                    class="btn btn-dark d-lg-none mb-3"
+                    type="button"
+                    data-bs-toggle="offcanvas"
+                    data-bs-target="#sidebarMenu"
+                    aria-controls="sidebarMenu"
+                >
+                    <x-icons.bars />
+                    Menu
+                </button>
                 @yield('content')
             </main>
         </div>
