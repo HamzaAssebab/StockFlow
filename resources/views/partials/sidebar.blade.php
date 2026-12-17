@@ -18,7 +18,7 @@
   <div class="offcanvas-body d-flex flex-column p-0 pt-lg-2">
     <ul class="nav nav-pills flex-column gap-1">
       <li class="nav-item">
-        <a href="{{ route('purchasing.dashboard') }}" class="nav-link {{ request()->routeIs('purchasing.*') ? 'active' : '' }}" aria-current="page">
+        <a href="#" class="nav-link" aria-current="page">
           <x-icons.chart-line />
           Dashboard
         </a>
@@ -49,6 +49,12 @@
               <a href="{{ route("orders.index") }}" class="nav-link py-1 small">
                 <x-icons.receipt />
                 Commandes
+              </a>
+            </li>
+            <li>
+              <a href="{{ route('purchasing.dashboard') }}" class="nav-link py-1 small">
+                <x-icons.eye />
+                Suivi des achats
               </a>
             </li>
           </ul>
