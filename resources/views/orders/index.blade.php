@@ -1,6 +1,10 @@
 @extends("layouts.base")
 @section("content")
 
+    @if(session('error'))
+        <div class="alert alert-danger">{{ session('error') }}</div>
+    @endif
+    
     @if(session('success'))
         <div class="alert alert-success">{{ session('success') }}</div>
     @endif
@@ -50,6 +54,9 @@
                                     @csrf
                                     @method('PATCH')
                                     <input type="hidden" name="status" value="ordered">
+                                    <a href="{{ route('orders.edit', $order) }}" class="btn btn-sm btn-outline-secondary">
+                                        <x-icons.edit /> Modifier
+                                    </a>
                                     <button type="submit" class="btn btn-sm btn-outline-primary">
                                         <x-icons.truck-fast /> Commander
                                     </button>

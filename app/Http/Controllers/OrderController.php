@@ -76,6 +76,79 @@ class OrderController extends Controller
             ->with('success', 'Commande créée avec succès.');
     }
 
+    public function edit(Order $order)
+{
+    if ($order->status !== OrderStatus::Pending) {
+        return redirect()->route('orders.index')
+            ->with('error', 'Seule une commande en attente peut être modifiée.');
+    }
+
+    $order->load('products');
+
+    return view('orders.edit', [
+        'order' => $order,
+        'suppliers' => Supplier::orderBy('name')->get(),
+        'products' => Product::orderBy('name')->get(),
+    ]);
+}
+
+public function update(Request $request, Order $order)
+{
+    if ($order->status !== OrderStatus::Pending) {
+        return redirect()->route('orders.index')
+            ->with('error', 'Seule une commande en attente peut être modifiée.');
+    }
+
+    $data = $request->validate([
+        'supplier_id' => ['required', Rule::exists('suppliers', 'id')->whereNull('deleted_at')],
+        'order_date' => ['required', 'date'],
+        'product_ids' => ['required', 'array', 'min:1'],
+        'product_ids.*' => ['required', Rule::exists('products', 'id')->whereNull('deleted_at')],
+        'quantities' => ['required', 'array'],
+        'quantities.*' => ['required', 'integer', 'min:1'],
+    ]);
+
+    if (count($data['product_ids']) !== count($data['quantities'])) {
+        return back()->withInput()
+            ->withErrors(['lines' => 'Chaque ligne doit avoir un produit et une quantité.']);
+    }
+
+    if (count($data['product_ids']) !== count(array_unique($data['product_ids']))) {
+        return back()->withInput()
+            ->withErrors(['lines' => 'Un même produit ne peut être ajouté qu\'une seule fois.']);
+    }
+
+    $products = Product::whereIn('id', $data['product_ids'])->get()->keyBy('id');
+
+    // Prix déjà enregistrés pour les lignes existantes
+    $order->load('products');
+    $savedPrices = $order->products
+        ->mapWithKeys(fn ($p) => [$p->id => $p->pivot->unit_price])
+        ->all();
+
+    $pivot = [];
+    foreach ($data['product_ids'] as $i => $productId) {
+        $pivot[$productId] = [
+            'quantity' => $data['quantities'][$i],
+            // Ligne existante : on garde le prix enregistré.
+            // Nouvelle ligne : on prend le base_price actuel du produit.
+            'unit_price' => $savedPrices[$productId] ?? $products[$productId]->base_price,
+        ];
+    }
+
+    DB::transaction(function () use ($order, $data, $pivot) {
+        $order->update([
+            'supplier_id' => $data['supplier_id'],
+            'order_date' => $data['order_date'],
+        ]);
+
+        // sync retire les lignes supprimées, ajoute les nouvelles et met à jour les quantités
+        $order->products()->sync($pivot);
+    });
+
+    return redirect()->route('orders.index')
+        ->with('success', 'Commande modifiée avec succès.');
+}
 
     public function updateStatus(Request $request, Order $order)
     {
@@ -93,6 +166,21 @@ class OrderController extends Controller
         return redirect()->route('orders.index')
             ->with('success', 'Statut de la commande mis à jour.');
     }
+
+    public function destroy(Order $order)
+{
+    if ($order->status !== OrderStatus::Cancelled) {
+        return back()->withErrors(['status' => 'Seule une commande annulée peut être supprimée définitivement.']);
+    }
+
+    DB::transaction(function () use ($order) {
+        $order->products()->detach();
+        $order->delete();
+    });
+
+    return redirect()->route('orders.index')
+        ->with('success', 'Commande supprimée définitivement.');
+}
 
         public function receiveForm(Order $order)
     {
@@ -178,5 +266,5 @@ class OrderController extends Controller
         return Pdf::loadView('orders.pdf', compact('order'))
             ->download('commande-' . $order->order_number . '.pdf');
     }
-    
+
 }
