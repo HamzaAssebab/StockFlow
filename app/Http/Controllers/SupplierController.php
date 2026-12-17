@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\suppliers\StoreSupplierRequest;
 use App\Models\Supplier;
 use Illuminate\Http\Request;
-use App\Http\Requests\StoreSupplierRequest;
 
 class SupplierController extends Controller
 {

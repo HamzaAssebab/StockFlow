@@ -1,50 +1,71 @@
 @extends("layouts.base")
 @section("content")
-
-    @if(session('success'))
-        <div class="alert alert-success">{{ session('success') }}</div>
-    @endif
-    
-    <div class="container mt-5" style="max-width: 900px;">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h1>Fournisseurs</h1>
-            <a href="{{ route('suppliers.create') }}" class="btn btn-primary">Ajouter un fournisseur</a>
-        </div>
-
-        @if($suppliers->isEmpty())
-            <div class="alert alert-info">Aucun fournisseur pour le moment.</div>
-        @else
-            <table class="table table-striped">
+    <div class="container mt-5" >
+        <h1 class="text-center mb-5">Liste des Fournisseurs</h1>
+        @session('success')
+            <x-alert type="success">
+                {{ session('success') }}
+            </x-alert>
+        @endsession
+        @session('warning')
+            <x-alert type="warning">
+                {{ session('warning') }}
+            </x-alert>
+        @endsession
+        @session('failure')
+            <x-alert type="danger">
+                {{ session('failure') }}
+            </x-alert>
+        @endsession
+        <a href="{{ route('suppliers.create') }}" class="btn btn-sm btn-success">
+            <x-icons.add />
+            Fournisseur
+        </a>
+        <hr />
+        <div class="table-responsive">
+            <table class="table table-striped table-hover text-center">
                 <thead>
                     <tr>
+                        <th>ID</th>
                         <th>Nom</th>
+                        <th>Adresse</th>
                         <th>Email</th>
                         <th>Téléphone</th>
-                        <th>Adresse</th>
-                        <th class="text-end">Actions</th>
+                        <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach($suppliers as $supplier)
+                    @forelse ($suppliers as $supplier)
                         <tr>
+                            <td>{{ $supplier->id }}</td>
                             <td>{{ $supplier->name }}</td>
-                            <td>{{ $supplier->email ?? '—' }}</td>
-                            <td>{{ $supplier->phone ?? '—' }}</td>
-                            <td>{{ $supplier->address ?? '—' }}</td>
-                            <td class="text-end">
-                                <a href="{{ route('suppliers.edit', $supplier) }}" class="btn btn-sm btn-outline-secondary">Modifier</a>
-
+                            <td>{{ $supplier->address }}</td>
+                            <td>{{ $supplier->email }}</td>
+                            <td>{{ $supplier->phone }}</td>
+                            <td>
+                                <a href="{{ route('suppliers.edit', $supplier) }}" class="btn btn-sm btn-secondary">
+                                    <x-icons.edit />
+                                </a>
                                 <form action="{{ route('suppliers.destroy', $supplier) }}" method="POST" class="d-inline"
                                     onsubmit="return confirm('Supprimer ce fournisseur ?');">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
+                                    <button type="submit" class="btn btn-sm btn-danger">
+                                        <x-icons.trash />
+                                    </button>
                                 </form>
                             </td>
                         </tr>
-                    @endforeach
+                    @empty
+                        <tr>
+                            <td colspan="6"
+                                class="text-center text-muted">
+                                Aucun fournisseur trouvé
+                            </td>
+                        </tr>
+                    @endforelse
                 </tbody>
             </table>
-        @endif
+        </div>
     </div>
 @endsection
