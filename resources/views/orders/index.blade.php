@@ -22,7 +22,7 @@
                     <th>Fournisseur</th>
                     <th>Date</th>
                     <th>Statut</th>
-                    <th>Lignes</th>
+                    <th>Nb Produits</th>
                     <th class="text-end">Total</th>
                     <th class="text-end">Actions</th>
                 </tr>
@@ -39,6 +39,10 @@
                             {{ number_format($order->products->sum(fn ($p) => $p->pivot->quantity * $p->pivot->unit_price), 2, ',', ' ') }} MAD
                         </td>
                         <td class="text-end">
+                            <a href="{{ route('orders.show', $order) }}" class="btn btn-sm btn-outline-secondary">
+                                <x-icons.receipt /> Détails
+                            </a>
+
                             @if($order->status === \App\Enums\OrderStatus::Pending)
                                 <form action="{{ route('orders.status', $order) }}" method="POST" class="d-inline"
                                     onsubmit="return confirm('Passer cette commande en cours ?');">

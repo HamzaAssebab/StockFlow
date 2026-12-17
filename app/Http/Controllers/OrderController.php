@@ -10,6 +10,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\DB;
 use App\Models\Product;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class OrderController extends Controller
 {
@@ -156,9 +157,26 @@ class OrderController extends Controller
                     'received_at' => now(),
                 ]);
             }
+
+            
         });
 
         return redirect()->route('orders.index')
             ->with('success', 'Réception enregistrée.');
     }
+
+    public function show(Order $order)
+    {
+        $order->load(['supplier', 'user', 'products']);
+
+        return view('orders.show', compact('order'));
+    }
+    public function pdf(Order $order)
+    {
+        $order->load(['supplier', 'user', 'products']);
+
+        return Pdf::loadView('orders.pdf', compact('order'))
+            ->download('commande-' . $order->order_number . '.pdf');
+    }
+    
 }
