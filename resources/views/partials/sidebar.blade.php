@@ -18,7 +18,7 @@
   <div class="offcanvas-body d-flex flex-column p-0 pt-lg-2">
     <ul class="nav nav-pills flex-column gap-1">
       <li class="nav-item">
-        <a href="#" class="nav-link" aria-current="page">
+        <a href="{{ route('purchasing.dashboard') }}" class="nav-link {{ request()->routeIs('purchasing.*') ? 'active' : '' }}" aria-current="page">
           <x-icons.chart-line />
           Dashboard
         </a>

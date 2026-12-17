@@ -3,6 +3,7 @@
 use App\Http\Controllers\SupplierController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\PurchasingDashboardController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -14,3 +15,4 @@ Route::get('orders/{order}/pdf', [OrderController::class, 'pdf'])->name('orders.
 Route::patch('orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status');
 Route::get('orders/{order}/receive', [OrderController::class, 'receiveForm'])->name('orders.receive');
 Route::post('orders/{order}/receive', [OrderController::class, 'receive'])->name('orders.receive.store');
+Route::get('purchasing/dashboard', [PurchasingDashboardController::class, 'index'])->name('purchasing.dashboard');
