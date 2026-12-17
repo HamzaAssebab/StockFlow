@@ -7,7 +7,9 @@
 
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h1>Commandes d'achat</h1>
-        <a href="{{ route('orders.create') }}" class="btn btn-primary">Nouvelle commande</a>
+        <a href="{{ route('orders.create') }}" class="btn btn-primary">
+            <x-icons.add /> Nouvelle commande
+        </a>
     </div>
 
     @if($orders->isEmpty())
@@ -43,7 +45,9 @@
                                     @csrf
                                     @method('PATCH')
                                     <input type="hidden" name="status" value="ordered">
-                                    <button type="submit" class="btn btn-sm btn-outline-primary">Commander</button>
+                                    <button type="submit" class="btn btn-sm btn-outline-primary">
+                                        <x-icons.truck-fast /> Commander
+                                    </button>
                                 </form>
 
                                 <form action="{{ route('orders.status', $order) }}" method="POST" class="d-inline"
@@ -51,12 +55,16 @@
                                     @csrf
                                     @method('PATCH')
                                     <input type="hidden" name="status" value="cancelled">
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">Annuler</button>
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <x-icons.trash /> Annuler
+                                    </button>
                                 </form>
                             @endif
 
                             @if($order->status === \App\Enums\OrderStatus::Ordered)
-                                <a href="{{ route('orders.receive', $order) }}" class="btn btn-sm btn-outline-success">Réceptionner</a>
+                                <a href="{{ route('orders.receive', $order) }}" class="btn btn-sm btn-outline-success">
+                                    <x-icons.truck-ramp-box /> Réceptionner
+                                </a>
                             @endif
                         </td>
                     </tr>

@@ -20,63 +20,61 @@ class OrderController extends Controller
     return view('orders.index', compact('orders'));
 }
 
-public function create()
-{
-    $suppliers = Supplier::orderBy('name')->get();
-    $products = Product::orderBy('name')->get();
+    public function create()
+    {
+        $suppliers = Supplier::orderBy('name')->get();
+        $products = Product::orderBy('name')->get();
 
-    return view('orders.create', compact('suppliers', 'products'));
-}
-
-public function store(Request $request)
-{
-    // On ignore les lignes vides du formulaire
-    $lines = collect($request->input('lines', []))
-        ->filter(fn ($line) => !empty($line['product_id']))
-        ->values()
-        ->all();
-
-    $request->merge(['lines' => $lines]);
-
-    $data = $request->validate([
-        'supplier_id' => ['required', Rule::exists('suppliers', 'id')->whereNull('deleted_at')],
-        'order_date' => ['required', 'date'],
-        'lines' => ['required', 'array', 'min:1'],
-        'lines.*.product_id' => ['required', Rule::exists('products', 'id')->whereNull('deleted_at')],
-        'lines.*.quantity' => ['required', 'integer', 'min:1'],
-        'lines.*.unit_price' => ['required', 'numeric', 'min:0'],
-    ]);
-
-    // Un même produit ne peut pas apparaître deux fois (contrainte unique en base)
-    $productIds = collect($data['lines'])->pluck('product_id');
-    if ($productIds->count() !== $productIds->unique()->count()) {
-        return back()->withInput()
-            ->withErrors(['lines' => 'Un même produit ne peut être ajouté qu\'une seule fois.']);
+        return view('orders.create', compact('suppliers', 'products'));
     }
 
-    DB::transaction(function () use ($data) {
-        $order = Order::create([
-            'supplier_id' => $data['supplier_id'],
-            'user_id' => User::first()->id, // TEMPORAIRE : sera remplacé par auth()->id()
-            'order_number' => 'CMD-' . now()->format('Ymd') . '-' . Str::upper(Str::random(4)),
-            'status' => OrderStatus::Pending,
-            'order_date' => $data['order_date'],
+    public function store(Request $request)
+    {
+        $data = $request->validate([
+            'supplier_id' => ['required', Rule::exists('suppliers', 'id')->whereNull('deleted_at')],
+            'order_date' => ['required', 'date'],
+            'product_ids' => ['required', 'array', 'min:1'],
+            'product_ids.*' => ['required', Rule::exists('products', 'id')->whereNull('deleted_at')],
+            'quantities' => ['required', 'array'],
+            'quantities.*' => ['required', 'integer', 'min:1'],
         ]);
 
-        $pivot = [];
-        foreach ($data['lines'] as $line) {
-            $pivot[$line['product_id']] = [
-                'quantity' => $line['quantity'],
-                'unit_price' => $line['unit_price'],
-            ];
+        if (count($data['product_ids']) !== count($data['quantities'])) {
+            return back()->withInput()
+                ->withErrors(['lines' => 'Chaque ligne doit avoir un produit et une quantité.']);
         }
 
-        $order->products()->attach($pivot);
-    });
+        if (count($data['product_ids']) !== count(array_unique($data['product_ids']))) {
+            return back()->withInput()
+                ->withErrors(['lines' => 'Un même produit ne peut être ajouté qu\'une seule fois.']);
+        }
 
-    return redirect()->route('orders.index')
-        ->with('success', 'Commande créée avec succès.');
-}
+        $products = Product::whereIn('id', $data['product_ids'])->get()->keyBy('id');
+
+        DB::transaction(function () use ($data, $products) {
+            $order = Order::create([
+                'supplier_id' => $data['supplier_id'],
+                'user_id' => User::first()->id, // TEMPORAIRE : sera remplacé par auth()->id()
+                'order_number' => 'CMD-' . now()->format('Ymd') . '-' . Str::upper(Str::random(4)),
+                'status' => OrderStatus::Pending,
+                'order_date' => $data['order_date'],
+            ]);
+
+            $pivot = [];
+            foreach ($data['product_ids'] as $i => $productId) {
+                $pivot[$productId] = [
+                    'quantity' => $data['quantities'][$i],
+                    'unit_price' => $products[$productId]->base_price,
+                ];
+            }
+
+            $order->products()->attach($pivot);
+        });
+
+        return redirect()->route('orders.index')
+            ->with('success', 'Commande créée avec succès.');
+    }
+
 
     public function updateStatus(Request $request, Order $order)
     {
