@@ -41,20 +41,45 @@
           <ul class="nav flex-column ms-3 mt-1 gap-1">
             <li>
               <a href="{{ route("suppliers.index") }}" class="nav-link py-1 small">
-                <x-icons.truck-ramp-box />
                 Fournisseurs
               </a>
             </li>
             <li>
               <a href="{{ route("orders.index") }}" class="nav-link py-1 small">
-                <x-icons.receipt />
                 Commandes
               </a>
             </li>
             <li>
               <a href="{{ route('purchasing.dashboard') }}" class="nav-link py-1 small">
-                <x-icons.eye />
                 Suivi des achats
+              </a>
+            </li>
+          </ul>
+        </div>
+      </li>
+      {{-- Users --}}
+      <li class="nav-item">
+        <button
+          class="nav-link btn-toggle d-flex align-items-center gap-2 w-100 text-start"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#usersSubmenu"
+          aria-expanded="false"
+          aria-controls="usersSubmenu"
+        >
+          <x-icons.users />
+          <span>Utilisateurs</span>
+        </button>
+        <div class="collapse" id="usersSubmenu">
+          <ul class="nav flex-column ms-3 mt-1 gap-1">
+            <li>
+              <a href="{{ route("users.index") }}" class="nav-link py-1 small">
+                Liste des utilisateurs
+              </a>
+            </li>
+            <li>
+              <a href="{{ route("users.create") }}" class="nav-link py-1 small">
+                Ajouter un utilisateur
               </a>
             </li>
           </ul>

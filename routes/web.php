@@ -1,13 +1,16 @@
 <?php
 
-use App\Http\Controllers\SupplierController;
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PurchasingDashboardController;
+use App\Http\Controllers\SupplierController;
+use App\Http\Controllers\UserController;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
 })->name("home");
+
+Route::resource("/users", UserController::class);
 
 Route::resource('suppliers', SupplierController::class)->except('show');
 Route::resource('orders', OrderController::class)->only(['index', 'create', 'store', 'show', 'edit', 'update', 'destroy']);
