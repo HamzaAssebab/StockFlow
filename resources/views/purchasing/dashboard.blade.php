@@ -1,13 +1,6 @@
 @extends("layouts.base")
 @section("content")
-    @php
-        $labels = [
-            'pending' => 'En attente',
-            'ordered' => 'Commandée',
-            'received' => 'Réceptionnée',
-            'cancelled' => 'Annulée',
-        ];
-    @endphp
+    
 
     <h1 class="mb-1">Tableau de bord</h1>
     <p class="text-secondary mb-4">Suivi général des approvisionnements.</p>
@@ -49,7 +42,7 @@
                     <tr>
                         <td>{{ $order->order_number }}</td>
                         <td>{{ $order->supplier?->name ?? '—' }}</td>
-                        <td>{{ $labels[$order->status->value] ?? $order->status->value }}</td>
+                        <td>{{ $order->status->label() }}</td>
                     </tr>
                 @endforeach
             </tbody>
