@@ -45,13 +45,19 @@
               </a>
             </li>
             <li>
+              <a href="{{ route('purchasing.dashboard') }}" class="nav-link py-1 small">
+                Suivi des achats
+              </a>
+            </li>
+            <li>
               <a href="{{ route("orders.index") }}" class="nav-link py-1 small">
                 Commandes
               </a>
             </li>
+            
             <li>
-              <a href="{{ route('purchasing.dashboard') }}" class="nav-link py-1 small">
-                Suivi des achats
+              <a href="{{ route('orders.history') }}" class="nav-link py-1 small">
+                Historique des commandes
               </a>
             </li>
           </ul>
