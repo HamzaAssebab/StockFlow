@@ -13,6 +13,7 @@ Route::get('/', function () {
 Route::resource("/users", UserController::class);
 
 Route::resource('suppliers', SupplierController::class)->except('show');
+Route::get('orders/history', [OrderController::class, 'history'])->name('orders.history');
 Route::resource('orders', OrderController::class)->only(['index', 'create', 'store', 'show', 'edit', 'update', 'destroy']);
 Route::get('orders/{order}/pdf', [OrderController::class, 'pdf'])->name('orders.pdf');
 Route::patch('orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status');

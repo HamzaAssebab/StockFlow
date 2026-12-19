@@ -1,12 +1,12 @@
 @extends("layouts.base")
 @section("content")
 
-    @if(session('error'))
-        <div class="alert alert-danger">{{ session('error') }}</div>
-    @endif
-    
     @if(session('success'))
         <div class="alert alert-success">{{ session('success') }}</div>
+    @endif
+
+    @if(session('error'))
+        <div class="alert alert-danger">{{ session('error') }}</div>
     @endif
 
     <div class="d-flex justify-content-between align-items-center mb-3">
@@ -15,9 +15,17 @@
             <x-icons.add /> Nouvelle commande
         </a>
     </div>
+    <div class="btn-group mb-4" role="group">
+        <a href="{{ route('orders.index') }}"
+        class="btn btn-sm {{ $status === null ? 'btn-secondary' : 'btn-outline-secondary' }}">Toutes</a>
+        <a href="{{ route('orders.index', ['status' => 'pending']) }}"
+        class="btn btn-sm {{ $status === 'pending' ? 'btn-secondary' : 'btn-outline-secondary' }}">En attente</a>
+        <a href="{{ route('orders.index', ['status' => 'ordered']) }}"
+        class="btn btn-sm {{ $status === 'ordered' ? 'btn-primary' : 'btn-outline-primary' }}">Commandées</a>
+    </div>
 
     @if($orders->isEmpty())
-        <div class="alert alert-info">Aucune commande pour le moment.</div>
+        <div class="alert alert-info">Aucune commande en cours.</div>
     @else
         <table class="table table-striped">
             <thead>
@@ -37,26 +45,26 @@
                         <td>{{ $order->order_number }}</td>
                         <td>{{ $order->supplier?->name ?? '—' }}</td>
                         <td>{{ $order->order_date->format('d/m/Y') }}</td>
-                        <td>{{ $order->status->value }}</td>
+                        <td>{{ $order->status->label() }}</td>
                         <td>{{ $order->products->count() }}</td>
                         <td class="text-end">
                             {{ number_format($order->products->sum(fn ($p) => $p->pivot->quantity * $p->pivot->unit_price), 2, ',', ' ') }} MAD
                         </td>
-
                         <td class="text-end text-nowrap">
                             <a href="{{ route('orders.show', $order) }}" class="btn btn-sm btn-outline-secondary">
                                 <x-icons.receipt /> Détails
                             </a>
 
                             @if($order->status === \App\Enums\OrderStatus::Pending)
+                                <a href="{{ route('orders.edit', $order) }}" class="btn btn-sm btn-outline-secondary">
+                                    <x-icons.edit /> Modifier
+                                </a>
+
                                 <form action="{{ route('orders.status', $order) }}" method="POST" class="d-inline"
                                     onsubmit="return confirm('Passer cette commande en cours ?');">
                                     @csrf
                                     @method('PATCH')
                                     <input type="hidden" name="status" value="ordered">
-                                    <a href="{{ route('orders.edit', $order) }}" class="btn btn-sm btn-outline-secondary">
-                                        <x-icons.edit /> Modifier
-                                    </a>
                                     <button type="submit" class="btn btn-sm btn-outline-primary">
                                         <x-icons.truck-fast /> Commander
                                     </button>
@@ -77,17 +85,6 @@
                                 <a href="{{ route('orders.receive', $order) }}" class="btn btn-sm btn-outline-success">
                                     <x-icons.truck-ramp-box /> Réceptionner
                                 </a>
-                            @endif
-
-                            @if($order->status === \App\Enums\OrderStatus::Cancelled)
-                                <form action="{{ route('orders.destroy', $order) }}" method="POST" class="d-inline"
-                                    onsubmit="return confirm('Supprimer définitivement cette commande ? Cette action est irréversible.');">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">
-                                        <x-icons.trash /> Supprimer
-                                    </button>
-                                </form>
                             @endif
                         </td>
                     </tr>

@@ -16,14 +16,8 @@
 </head>
 <body>
     @php
-        $labels = [
-            'pending' => 'En attente',
-            'ordered' => 'Commandée',
-            'received' => 'Réceptionnée',
-            'cancelled' => 'Annulée',
-        ];
-        $total = $order->products->sum(fn ($p) => $p->pivot->quantity * $p->pivot->unit_price);
-    @endphp
+    $total = $order->products->sum(fn ($p) => $p->pivot->quantity * $p->pivot->unit_price);
+@endphp
 
     <h1>StockFlow — Bon de commande</h1>
     <div class="subtitle">Commande {{ $order->order_number }}</div>
@@ -37,7 +31,7 @@
         </tr>
         <tr>
             <td><strong>Statut :</strong></td>
-            <td>{{ $labels[$order->status->value] }}</td>
+            <td>{{ $order->status->label() }}</td>
             <td><strong>Créée par :</strong></td>
             <td>{{ $order->user?->first_name }} {{ $order->user?->last_name }}</td>
         </tr>

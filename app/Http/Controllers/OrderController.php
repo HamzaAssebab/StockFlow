@@ -14,11 +14,42 @@ use Barryvdh\DomPDF\Facade\Pdf;
 
 class OrderController extends Controller
 {
-    public function index()
+public function index(Request $request)
 {
-    $orders = Order::with(['supplier', 'products'])->latest()->get();
+    $status = $request->query('status');
+    $open = [OrderStatus::Pending->value, OrderStatus::Ordered->value];
 
-    return view('orders.index', compact('orders'));
+    $query = Order::with(['supplier', 'products'])->latest();
+
+    if (in_array($status, $open, true)) {
+        $query->where('status', $status);
+    } else {
+        $status = null;
+        $query->whereIn('status', $open);
+    }
+
+    $orders = $query->get();
+
+    return view('orders.index', compact('orders', 'status'));
+}
+
+public function history(Request $request)
+{
+    $status = $request->query('status');
+    $closed = [OrderStatus::Received->value, OrderStatus::Cancelled->value];
+
+    $query = Order::with(['supplier', 'products'])->latest();
+
+    if (in_array($status, $closed, true)) {
+        $query->where('status', $status);
+    } else {
+        $status = null;
+        $query->whereIn('status', $closed);
+    }
+
+    $orders = $query->get();
+
+    return view('orders.history', compact('orders', 'status'));
 }
 
     public function create()
@@ -164,7 +195,9 @@ public function update(Request $request, Order $order)
         $order->update(['status' => $data['status']]);
 
         return redirect()->route('orders.index')
-            ->with('success', 'Statut de la commande mis à jour.');
+        ->with('success', $data['status'] === OrderStatus::Cancelled->value
+            ? 'Commande annulée. Elle est disponible dans l\'historique.'
+            : 'Statut de la commande mis à jour.');
     }
 
     public function destroy(Order $order)
@@ -178,8 +211,8 @@ public function update(Request $request, Order $order)
         $order->delete();
     });
 
-    return redirect()->route('orders.index')
-        ->with('success', 'Commande supprimée définitivement.');
+    return redirect()->route('orders.history')
+    ->with('success', 'Commande supprimée définitivement.');
 }
 
         public function receiveForm(Order $order)
@@ -249,7 +282,9 @@ public function update(Request $request, Order $order)
             
         });
 
-        return redirect()->route('orders.index')
+        return redirect()->route($order->fresh()->status === OrderStatus::Received
+            ? 'orders.history'
+            : 'orders.index')
             ->with('success', 'Réception enregistrée.');
     }
 
