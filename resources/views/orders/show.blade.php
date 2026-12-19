@@ -1,14 +1,8 @@
 @extends("layouts.base")
 @section("content")
-    @php
-        $labels = [
-            'pending' => 'En attente',
-            'ordered' => 'Commandée',
-            'received' => 'Réceptionnée',
-            'cancelled' => 'Annulée',
-        ];
-        $total = 0;
-    @endphp
+@php
+    $total = 0;
+@endphp
 
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1>Commande {{ $order->order_number }}</h1>
@@ -23,7 +17,7 @@
     <div class="row mb-4">
         <div class="col-md-3"><strong>Fournisseur :</strong> {{ $order->supplier?->name ?? '—' }}</div>
         <div class="col-md-3"><strong>Date :</strong> {{ $order->order_date->format('d/m/Y') }}</div>
-        <div class="col-md-3"><strong>Statut :</strong> {{ $labels[$order->status->value] }}</div>
+        <div class="col-md-3"><strong>Statut :</strong> {{ $order->status->label() }}</div>
         <div class="col-md-3"><strong>Créée par :</strong> {{ $order->user?->first_name }} {{ $order->user?->last_name }}</div>
     </div>
 
