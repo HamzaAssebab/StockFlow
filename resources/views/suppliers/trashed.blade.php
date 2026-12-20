@@ -46,16 +46,21 @@
                                 </button>
                             </form>
 
-                            <form action="{{ route('suppliers.force-delete', $supplier->id) }}" method="POST" class="d-inline"
-                                onsubmit="return confirm('Supprimer définitivement ce fournisseur ? Cette action est irréversible.');">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-sm btn-outline-danger"
-                                    @disabled($supplier->orders_count > 0)
-                                    title="{{ $supplier->orders_count > 0 ? 'Ce fournisseur a des commandes' : '' }}">
-                                    <x-icons.trash /> Supprimer définitivement
-                                </button>
-                            </form>
+                            @php $blocked = $supplier->orders_count > 0; @endphp
+
+                            <span class="d-inline-block"
+                                @if($blocked) title="Ce fournisseur a {{ $supplier->orders_count }} commande(s) : il peut être restauré, mais pas supprimé définitivement." @endif>
+                                <form action="{{ route('suppliers.force-delete', $supplier->id) }}" method="POST" class="d-inline"
+                                    onsubmit="return confirm('Supprimer définitivement ce fournisseur ? Cette action est irréversible.');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"
+                                        @disabled($blocked)
+                                        @if($blocked) style="pointer-events: none;" @endif>
+                                        <x-icons.trash /> Supprimer définitivement
+                                    </button>
+                                </form>
+                            </span>
                         </td>
                     </tr>
                 @endforeach
