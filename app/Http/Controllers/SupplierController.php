@@ -66,4 +66,36 @@ class SupplierController extends Controller
         return redirect()->route('suppliers.index')
             ->with('success', 'Fournisseur supprimé avec succès.');
     }
+
+    public function trashed()
+{
+    $suppliers = Supplier::onlyTrashed()
+        ->withCount('orders')
+        ->orderBy('name')
+        ->get();
+
+    return view('suppliers.trashed', compact('suppliers'));
+}
+
+public function restore(Supplier $supplier)
+{
+    $supplier->restore();
+
+    return redirect()->route('suppliers.index')
+        ->with('success', 'Fournisseur restauré avec succès.');
+}
+
+public function forceDelete(Supplier $supplier)
+{
+    // La table orders bloque la suppression si des commandes existent
+    if ($supplier->orders()->exists()) {
+        return redirect()->route('suppliers.trashed')
+            ->with('error', 'Impossible de supprimer définitivement ce fournisseur : il a des commandes.');
+    }
+
+    $supplier->forceDelete();
+
+    return redirect()->route('suppliers.trashed')
+        ->with('success', 'Fournisseur supprimé définitivement.');
+}
 }
