@@ -1,6 +1,15 @@
 <?php
 
 namespace App\Http\Controllers;
+// Importe l'énumération des motifs de mouvements de stock.
+use App\Enums\MovementReason;
+
+// Importe l'énumération des types de mouvements de stock.
+use App\Enums\MovementType;
+
+// Importe le modèle qui enregistre les mouvements de stock.
+use App\Models\StockMovement;
+
 use App\Enums\OrderStatus;
 use App\Models\Order;
 use App\Models\Supplier;
@@ -227,66 +236,239 @@ public function update(Request $request, Order $order)
         return view('orders.receive', compact('order'));
     }
 
+
+    // Enregistre une réception de commande et actualise le stock de manière sécurisée.
     public function receive(Request $request, Order $order)
     {
-        if ($order->status !== OrderStatus::Ordered) {
-            return back()->withErrors(['status' => 'Seule une commande commandée peut être réceptionnée.']);
-        }
-
-        $order->load('products');
-
+        // Vérifie que les quantités reçues sont des nombres entiers positifs ou nuls.
         $data = $request->validate([
+            // Autorise l'absence du tableau si aucune quantité n'est reçue.
             'received' => ['nullable', 'array'],
+
+            // Vérifie chaque quantité reçue individuellement.
             'received.*' => ['nullable', 'integer', 'min:0'],
         ]);
 
-        // Vérifier que personne ne reçoit plus que le reste à recevoir
-        $errors = [];
-        foreach ($order->products as $product) {
-            $remaining = $product->pivot->quantity - $product->pivot->received_quantity;
-            $input = (int) ($data['received'][$product->id] ?? 0);
+        // Démarre une transaction pour garantir la cohérence des trois opérations.
+        $result = DB::transaction(function () use ($order, $data) {
 
-            if ($input > $remaining) {
-                $errors["received.{$product->id}"] = "Quantité supérieure au reste à recevoir ({$remaining}) pour {$product->name}.";
+            // Recharge et verrouille la commande pour empêcher deux réceptions simultanées.
+            $lockedOrder = Order::whereKey($order->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            // Vérifie que la commande est toujours dans le statut commandé.
+            if ($lockedOrder->status !== OrderStatus::Ordered) {
+                // Retourne une erreur sans modifier les données.
+                return ['status_error' => true];
             }
-        }
 
-        if ($errors) {
-            return back()->withErrors($errors)->withInput();
-        }
+            // Récupère et verrouille toutes les lignes de produits de cette commande.
+            $orderLines = DB::table('order_product')
+                ->where('order_id', $lockedOrder->id)
+                ->orderBy('product_id')
+                ->lockForUpdate()
+                ->get();
 
-        DB::transaction(function () use ($order, $data) {
-            $allReceived = true;
+            // Prépare la liste des réceptions à effectuer.
+            $receipts = [];
 
-            foreach ($order->products as $product) {
-                $input = (int) ($data['received'][$product->id] ?? 0);
-                $total = $product->pivot->received_quantity + $input;
+            // Prépare la liste des erreurs de quantité.
+            $errors = [];
 
-                $order->products()->updateExistingPivot($product->id, [
-                    'received_quantity' => $total,
-                ]);
+            // Récupère les identifiants des produits réellement présents dans la commande.
+            $orderProductIds = $orderLines->pluck('product_id')->map(fn ($id) => (string) $id)->all();
 
-                if ($total < $product->pivot->quantity) {
-                    $allReceived = false;
+            // Récupère les identifiants des produits envoyés par le formulaire.
+            $submittedProductIds = array_map('strval', array_keys($data['received'] ?? []));
+
+            // Recherche les identifiants envoyés qui ne font pas partie de la commande.
+            $unknownProductIds = array_diff($submittedProductIds, $orderProductIds);
+
+            // Vérifie si le formulaire contient des produits étrangers à cette commande.
+            if (!empty($unknownProductIds)) {
+
+                // Retourne un indicateur sans effectuer de modification.
+                return ['invalid_products' => true];
+            }
+
+            // Parcourt les lignes de la commande.
+            foreach ($orderLines as $line) {
+
+                // Récupère la quantité saisie pour ce produit.
+                $input = (int) ($data['received'][$line->product_id] ?? 0);
+
+                // Calcule la quantité restant à recevoir.
+                $remaining = $line->quantity - $line->received_quantity;
+
+                // Vérifie que la quantité saisie ne dépasse pas le reste à recevoir.
+                if ($input > $remaining) {
+
+                    // Ajoute une erreur associée au produit concerné.
+                    $errors["received.{$line->product_id}"] =
+                        "Quantité supérieure au reste à recevoir ({$remaining}).";
+
+                    // Passe à la ligne suivante.
+                    continue;
                 }
+
+                // Ignore les produits pour lesquels aucune nouvelle quantité n'est reçue.
+                if ($input === 0) {
+                    continue;
+                }
+
+                // Récupère et verrouille le produit concerné.
+                $product = Product::whereKey($line->product_id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                // Prépare les informations nécessaires à cette réception.
+                $receipts[] = [
+                    'line' => $line,
+                    'product' => $product,
+                    'quantity' => $input,
+                ];
             }
 
-            // Commande complète seulement si toutes les lignes sont entièrement reçues
+            // Vérifie toutes les erreurs avant de modifier la moindre donnée.
+            if (!empty($errors)) {
+
+                // Retourne les erreurs afin de conserver le stock inchangé.
+                return ['errors' => $errors];
+            }
+
+            // Vérifie qu'au moins une quantité positive a été préparée pour la réception.
+            if (empty($receipts)) {
+                // Retourne un indicateur sans modifier le stock ni la commande.
+                return ['empty_receipt' => true];
+            }
+
+            // Parcourt les réceptions validées.
+            foreach ($receipts as $receipt) {
+
+                // Récupère la ligne de commande concernée.
+                $line = $receipt['line'];
+
+                // Récupère le produit concerné.
+                $product = $receipt['product'];
+
+                // Récupère uniquement la nouvelle quantité reçue.
+                $input = $receipt['quantity'];
+
+                // Calcule le nouveau cumul des quantités réceptionnées.
+                $totalReceived = $line->received_quantity + $input;
+
+                // Met à jour la quantité reçue sur la ligne de commande.
+                DB::table('order_product')
+                    ->where('order_id', $lockedOrder->id)
+                    ->where('product_id', $product->id)
+                    ->update([
+                        'received_quantity' => $totalReceived,
+                        'updated_at' => now(),
+                    ]);
+
+                // Ajoute uniquement la nouvelle quantité au stock du produit.
+                $product->quantity += $input;
+
+                // Enregistre la nouvelle quantité en stock.
+                $product->save();
+
+                // Crée le mouvement de stock correspondant à cette réception.
+                StockMovement::create([
+                    // Associe le mouvement au produit réceptionné.
+                    'product_id' => $product->id,
+
+                    // Utilise provisoirement le créateur de la commande.
+                    'user_id' => $lockedOrder->user_id,
+
+                    // Associe le mouvement à la commande fournisseur.
+                    'order_id' => $lockedOrder->id,
+
+                    // Indique qu'il s'agit d'une entrée en stock.
+                    'type' => MovementType::In,
+
+                    // Indique que l'entrée provient d'un achat.
+                    'reason' => MovementReason::Purchase,
+
+                    // Enregistre uniquement la quantité reçue maintenant.
+                    'quantity' => $input,
+
+                    // Précise le numéro de la commande concernée.
+                    'notes' => 'Réception de la commande ' . $lockedOrder->order_number,
+                ]);
+            }
+
+            // Vérifie si toutes les lignes de la commande sont entièrement réceptionnées.
+            $allReceived = DB::table('order_product')
+                ->where('order_id', $lockedOrder->id)
+                ->whereColumn('received_quantity', '<', 'quantity')
+                ->doesntExist();
+
+            // Si toutes les lignes sont reçues, clôture la commande.
             if ($allReceived) {
-                $order->update([
+
+                // Modifie le statut et enregistre la date de réception complète.
+                $lockedOrder->update([
                     'status' => OrderStatus::Received,
                     'received_at' => now(),
                 ]);
             }
 
-            
+            // Signale que la réception a été correctement enregistrée.
+            return ['success' => true];
         });
 
-        return redirect()->route($order->fresh()->status === OrderStatus::Received
-            ? 'orders.history'
-            : 'orders.index')
-            ->with('success', 'Réception enregistrée.');
+         // Vérifie si aucune quantité positive n'a été réceptionnée.
+            if (isset($result['empty_receipt'])) {
+                // Retourne au formulaire avec un message d'erreur et les valeurs saisies.
+                return back()
+                    // Affiche le message demandant une quantité positive.
+                    ->withErrors(['received' => 'Saisissez au moins une quantité supérieure à zéro.'])
+                    // Conserve les valeurs précédemment saisies dans le formulaire.
+                    ->withInput();
+            }
+
+        // Vérifie si le formulaire contient un produit absent de la commande.
+        if (isset($result['invalid_products'])) {
+
+            // Refuse la réception et retourne au formulaire.
+            return back()
+                // Affiche un message expliquant le problème.
+                ->withErrors(['received' => 'La réception contient un produit qui ne figure pas dans cette commande.'])
+                // Conserve les valeurs précédemment saisies.
+                ->withInput();
+        }
+
+        // Vérifie si la commande n'est plus dans le statut attendu.
+        if (isset($result['status_error'])) {
+
+            // Retourne à la page précédente avec un message explicatif.
+            return redirect()->route('orders.index')
+                ->withErrors([
+                    'status' => 'Cette commande ne peut plus être réceptionnée.',
+                ]);
+        }
+
+        // Vérifie si certaines quantités dépassent le reste à recevoir.
+        if (isset($result['errors'])) {
+
+            // Retourne au formulaire sans perdre les quantités saisies.
+            return back()
+                ->withErrors($result['errors'])
+                ->withInput();
+        }
+
+        // Recharge la commande pour connaître son statut après réception.
+        $order->refresh();
+
+        // Redirige vers l'historique si la commande est entièrement reçue.
+        return redirect()->route(
+            $order->status === OrderStatus::Received
+                ? 'orders.history'
+                : 'orders.index'
+        )->with('success', 'Réception enregistrée avec succès.');
     }
+
 
     public function show(Order $order)
     {
