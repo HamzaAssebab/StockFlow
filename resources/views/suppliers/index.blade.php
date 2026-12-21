@@ -17,10 +17,14 @@
                 {{ session('failure') }}
             </x-alert>
         @endsession
-        <a href="{{ route('suppliers.create') }}" class="btn btn-sm btn-success">
-            <x-icons.add />
-            Fournisseur
-        </a>
+        <div class="d-flex gap-2 mb-4">
+            <a href="{{ route('suppliers.create') }}" class="btn btn-outline-primary">
+                <x-icons.add /> Ajouter un fournisseur
+            </a>
+            <a href="{{ route('suppliers.trashed') }}" class="btn btn-outline-secondary">
+                <x-icons.archive /> Fournisseurs supprimés
+            </a>
+        </div>
         <hr />
         <div class="table-responsive">
             <table class="table table-striped table-hover text-center">
@@ -42,16 +46,17 @@
                             <td>{{ $supplier->address ?? "__" }}</td>
                             <td>{{ $supplier->email ?? "__" }}</td>
                             <td>{{ $supplier->phone ?? "__" }}</td>
-                            <td>
-                                <a href="{{ route('suppliers.edit', $supplier) }}" class="btn btn-sm btn-secondary">
-                                    <x-icons.edit />
+                            <td class="text-end text-nowrap">
+                                <a href="{{ route('suppliers.edit', $supplier) }}" class="btn btn-sm btn-outline-secondary">
+                                    <x-icons.edit /> Modifier
                                 </a>
+
                                 <form action="{{ route('suppliers.destroy', $supplier) }}" method="POST" class="d-inline"
                                     onsubmit="return confirm('Supprimer ce fournisseur ?');">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-danger">
-                                        <x-icons.trash />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <x-icons.trash /> Supprimer
                                     </button>
                                 </form>
                             </td>
