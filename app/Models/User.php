@@ -31,6 +31,8 @@ class User extends Authenticatable
         'sex',
         'email',
         'phone',
+        'role',
+        'is_active',
     ];
 
     /**
@@ -54,6 +56,7 @@ class User extends Authenticatable
             'sex' => UserSex::class,
             'birth_date' => "date",
             'password' => 'hashed',
+            'is_active' => 'boolean',
         ];
     }
 
