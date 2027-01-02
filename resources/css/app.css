@@ -36,3 +36,92 @@
 .table th {
     white-space: nowrap;
 }
+
+/* Cuts long values with "..." so a column never gets too wide */
+.table .cell-truncate {
+    max-width: 10rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Wider limit for longer values such as emails */
+.table .cell-truncate-lg {
+    max-width: 14rem;
+}
+
+/* Lets the main flex column shrink so wide tables scroll inside .table-responsive */
+.min-w-0 {
+    min-width: 0;
+}
+
+/* Light badges for the user's sex */
+.badge-light-pink {
+    color: #801f4f;
+    background-color: #f7d6e6;
+}
+
+.badge-light-blue {
+    color: #084298;
+    background-color: #cfe2ff;
+}
+
+/* Light badges for the user's role */
+.badge-light-red {
+    color: #842029;
+    background-color: #f8d7da;
+}
+
+.badge-light-teal {
+    color: #13795b;
+    background-color: #d2f4ea;
+}
+
+.badge-light-purple {
+    color: #432874;
+    background-color: #e2d9f3;
+}
+
+.badge-light-orange {
+    color: #984c0c;
+    background-color: #ffe5d0;
+}
+
+/* Light badges for the user's status */
+.badge-light-green {
+    color: #0f5132;
+    background-color: #d1e7dd;
+}
+
+.badge-light-gray {
+    color: #495057;
+    background-color: #dee2e6;
+}
+
+/* Same width for short badges (Actif / Inactif, Homme / Femme...) */
+.badge-even {
+    min-width: 6rem;
+}
+
+/* Pagination in the secondary color */
+.pagination {
+    --bs-pagination-color: var(--bs-secondary);
+    --bs-pagination-hover-color: var(--bs-secondary);
+    --bs-pagination-focus-color: var(--bs-secondary);
+    --bs-pagination-focus-box-shadow: 0 0 0 0.25rem rgba(var(--bs-secondary-rgb), 0.25);
+    --bs-pagination-active-bg: var(--bs-secondary);
+    --bs-pagination-active-border-color: var(--bs-secondary);
+}
+
+/* Muted steel blue button, used to change a user's role */
+.btn-steel {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: #4a6fa5;
+    --bs-btn-border-color: #4a6fa5;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #3f5e8c;
+    --bs-btn-hover-border-color: #3b5984;
+    --bs-btn-focus-shadow-rgb: 101, 133, 179;
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: #3b5984;
+    --bs-btn-active-border-color: #38537c;
+}

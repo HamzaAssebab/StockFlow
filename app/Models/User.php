@@ -8,6 +8,7 @@ use App\Enums\UserSex;
 use App\Models\Order;
 use App\Models\StockAlert;
 use App\Models\StockMovement;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -54,7 +55,18 @@ class User extends Authenticatable
             'sex' => UserSex::class,
             'birth_date' => "date",
             'password' => 'hashed',
+            'is_active' => 'boolean',
         ];
+    }
+
+    /**
+     * The user's age in years, calculated from the birth date.
+     */
+    protected function age(): Attribute
+    {
+        return Attribute::make(
+            get: fn () => $this->birth_date->age,
+        );
     }
 
     public function orders(): HasMany

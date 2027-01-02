@@ -24,6 +24,10 @@
                 Mot de passe: <strong>{{ session('employee-credentials')["password"] }}</strong>
             </x-alert>
         @endsession
+        <a href="{{ route('users.index') }}" class="btn btn-sm btn-dark">
+            <x-icons.back />
+            Retour
+        </a>
         <hr>
         <div>
             <form method="POST" action="{{ route("users.store") }}">
@@ -82,8 +86,8 @@
                             <select
                                 class="form-select @error('sex') is-invalid @enderror"
                                 name="sex" id="sex">
-                                <option value="m">Homme</option>
-                                <option value="f">Femme</option>
+                                <option value="m" @selected(old('sex') === 'm')>Homme</option>
+                                <option value="f" @selected(old('sex') === 'f')>Femme</option>
                             </select>
                             @error('sex')
                                 <span class="invalid-feedback" role="alert">
@@ -125,7 +129,10 @@
                     </div>
                 </div>
                 {{-- Submit button --}}
-                <button class="btn btn-success w-100" type="submit">Ajouter</button>
+                <button class="btn btn-sm btn-success w-100" type="submit">
+                    <x-icons.add />
+                    Ajouter
+                </button>
             </form>
         </div>
     </div>    
